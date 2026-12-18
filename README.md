@@ -307,3 +307,6 @@ cd client && npm test     # 21 tests
 
 #### 4. List out the edge cases and creating test files
 - After all the programming was over, I asked it to go over certail files which had to mention some edges cases. Also asked it to create test files to check on those edge cases so that the website did not break.
+
+#### 5. Added comments
+- Used it to add comments, so it becomes easier for understanding what each block stands for. 
