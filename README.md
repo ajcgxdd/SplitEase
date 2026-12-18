@@ -11,7 +11,7 @@ Flatmates splitting rent and bills, friends on a trip, colleagues sharing a lunc
 ## Contents
 
 - [Features](#features)
-- [Screenshots and demo](#screenshots-and-demo)
+- [Screenshots](#screenshots)
 - [Technologies used](#technologies-used)
 - [Architecture](#architecture)
 - [Setup and installation](#setup-and-installation)
@@ -34,7 +34,7 @@ Flatmates splitting rent and bills, friends on a trip, colleagues sharing a lunc
 6. **Safe member removal.** Someone can only leave or be removed once their balance is zero, so debts never vanish. History involving former members is then locked.
 7. **Validation and error handling at every layer.** Forms check input before sending it. The server validates every request and returns one consistent error format, and the UI shows errors next to the field that caused them.
 
-## Screenshots and demo
+## Screenshots
 
 | Log in / register | Validation errors |
 |---|---|
@@ -52,15 +52,6 @@ Flatmates splitting rent and bills, friends on a trip, colleagues sharing a lunc
 |---|
 | <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="320"> |
 
-**Demonstration.** [`e2e/walkthrough.py`](e2e/walkthrough.py) is a scripted Playwright run through the whole product in a real browser: unauthenticated redirect, registration with validation errors, creating a group, adding members (including an unknown email), an equal split, an exact split that is blocked until it adds up, balances checked against hand-calculated values, settling every suggested payment, a page reload (session kept), the mobile layout, logout and a failed login. The script does not start the app for you. Start the API and the client first, each in its own terminal and left running (see [Running the application](#running-the-application), option B is the quickest), then run the walkthrough from a third terminal at the repo root:
-
-```bash
-pip install playwright && playwright install chromium    # once
-python e2e/walkthrough.py                                # screenshots go to e2e/shots/
-```
-
-If the client is not on port 5173, set `SPLITEASE_URL` first: `$env:SPLITEASE_URL="http://localhost:5174"` in PowerShell, or `export SPLITEASE_URL=http://localhost:5174` in bash. If something required is missing, the script says what to start or install instead of printing a stack trace.
-
 ## Technologies used
 
 | Layer | Choice |
@@ -68,7 +59,7 @@ If the client is not on port 5173, set `SPLITEASE_URL` first: `$env:SPLITEASE_UR
 | **Frontend** | React 18, Vite, React Router 7, axios, plain CSS (no UI library) |
 | **Backend** | Node.js 20+, Express 4, Zod (request validation), jsonwebtoken, bcryptjs, helmet, cors, morgan |
 | **Database** | MongoDB with Mongoose 9 |
-| **Testing** | Vitest, Supertest, mongodb-memory-server, Playwright (browser walkthrough) |
+| **Testing** | Vitest, Supertest, mongodb-memory-server |
 
 ## Architecture
 
@@ -132,7 +123,6 @@ client/
     hooks/useGroupData     Loads group, expenses, balances and settlements in parallel
     components/, pages/    UI
     utils/                 Money formatting/parsing, form validation, display formatting
-e2e/walkthrough.py         Browser walkthrough (Playwright)
 docs/screenshots/          Images used in this README
 ```
 
@@ -263,7 +253,6 @@ cd client && npm test     # 21 tests
   - member removal and leaving rules, and locked history for former members
   - malformed JSON and unknown routes
 - **Client** (21 unit tests): rupee and paise parsing and formatting, the equal-split preview, error-message mapping, and form validation rules.
-- **Browser walkthrough**: [`e2e/walkthrough.py`](e2e/walkthrough.py), described [above](#screenshots-and-demo).
 
 ### Bugs found and fixed during testing
 
@@ -294,7 +283,6 @@ cd client && npm test     # 21 tests
 - **Balances are recalculated on every request.** Fine for hundreds of expenses per group; a much larger group would need cached totals.
 - **No real-time updates.** Other members' changes appear after a refresh or your next action.
 - **Basic session handling.** The JWT lives in `localStorage` with a 7-day expiry, with no refresh tokens, no server-side logout and no login rate limiting. For production I would use httpOnly cookies, refresh tokens and a rate limiter.
-- **The browser walkthrough is a script run by hand**, not part of `npm test` or CI.
 
 ## AI development experience (Code0)
 
