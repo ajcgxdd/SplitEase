@@ -52,12 +52,14 @@ Flatmates splitting rent and bills, friends on a trip, colleagues sharing a lunc
 |---|
 | <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="320"> |
 
-**Demonstration.** [`e2e/walkthrough.py`](e2e/walkthrough.py) is a scripted Playwright run through the whole product in a real browser: unauthenticated redirect, registration with validation errors, creating a group, adding members (including an unknown email), an equal split, an exact split that is blocked until it adds up, balances checked against hand-calculated values, settling every suggested payment, a page reload (session kept), the mobile layout, logout and a failed login. To run it yourself, follow [Running the application](#running-the-application), then:
+**Demonstration.** [`e2e/walkthrough.py`](e2e/walkthrough.py) is a scripted Playwright run through the whole product in a real browser: unauthenticated redirect, registration with validation errors, creating a group, adding members (including an unknown email), an equal split, an exact split that is blocked until it adds up, balances checked against hand-calculated values, settling every suggested payment, a page reload (session kept), the mobile layout, logout and a failed login. The script does not start the app for you. Start the API and the client first, each in its own terminal and left running (see [Running the application](#running-the-application), option B is the quickest), then run the walkthrough from a third terminal at the repo root:
 
 ```bash
-pip install playwright && playwright install chromium
-python e2e/walkthrough.py     # screenshots are written to e2e/shots/
+pip install playwright && playwright install chromium    # once
+python e2e/walkthrough.py                                # screenshots go to e2e/shots/
 ```
+
+If the client is not on port 5173, set `SPLITEASE_URL` first: `$env:SPLITEASE_URL="http://localhost:5174"` in PowerShell, or `export SPLITEASE_URL=http://localhost:5174` in bash. If something required is missing, the script says what to start or install instead of printing a stack trace.
 
 ## Technologies used
 

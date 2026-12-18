@@ -1,20 +1,48 @@
 """End-to-end walkthrough of SplitEase in a real browser (Chromium via Playwright).
 
-Prerequisites: API running (`npm run dev:memory` in server/) and the client dev
-server on http://localhost:5173 (`npm run dev` in client/).
-Run:  pip install playwright && playwright install chromium && python e2e/walkthrough.py
+This script does NOT start the app. Start it first, in two separate terminals:
+    cd server && npm run dev:memory     # API on :5000 (throwaway in-memory database)
+    cd client && npm run dev            # client on :5173
+Then, from the repo root:
+    pip install playwright && playwright install chromium
+    python e2e/walkthrough.py
+If the client runs on another port, set SPLITEASE_URL (e.g. http://localhost:5174).
 Screenshots are written to e2e/shots/. Exits non-zero on any failed step.
 """
-import json, sys, time, urllib.error, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+
+try:
+    from playwright.sync_api import sync_playwright, expect
+except ImportError:
+    sys.exit("Playwright for Python is not installed.\n"
+             "Run:  pip install playwright && playwright install chromium")
 
 RUN = f"e2e{int(time.time())}"
-BASE = "http://localhost:5173"
+BASE = os.environ.get("SPLITEASE_URL", "http://localhost:5173").rstrip("/")
 SHOTS = Path(__file__).parent / "shots"
 SHOTS.mkdir(exist_ok=True)
 step_no = 0
 console_errors = []
+
+
+def preflight():
+    """Fail early, with a clear message, if the app is not running."""
+    try:
+        urllib.request.urlopen(BASE, timeout=5)
+    except Exception:
+        sys.exit(f"Cannot reach the client at {BASE}.\n"
+                 "Start it first:  cd client && npm run dev\n"
+                 "(If it is on another port, set SPLITEASE_URL.)")
+    try:
+        with urllib.request.urlopen(f"{BASE}/api/health", timeout=5) as r:
+            ok = json.load(r).get("db") == "connected"
+    except Exception:
+        ok = False
+    if not ok:
+        sys.exit(f"The client is up at {BASE}, but the API behind it is not responding "
+                 "(or its database is not connected).\n"
+                 "Start it first:  cd server && npm run dev:memory   (or npm run dev with MongoDB configured)")
 
 
 def api_register(name, email):
@@ -37,11 +65,17 @@ def shot(page, name):
     print(f"  ok  {step_no:02d} {name}")
 
 
+preflight()
 api_register("Bob", f"bob@{RUN}.com")
 api_register("Carol", f"carol@{RUN}.com")
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    try:
+        browser = p.chromium.launch()
+    except Exception as e:
+        if "Executable doesn't exist" in str(e):
+            sys.exit("Playwright's Chromium browser is not installed.\nRun:  playwright install chromium")
+        raise
     page = browser.new_page(viewport={"width": 1200, "height": 900})
     # The walkthrough deliberately triggers one 404 (unknown member email) and one 401
     # (wrong password); the browser logs those as "Failed to load resource". Ignore them.
