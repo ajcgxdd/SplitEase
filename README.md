@@ -94,16 +94,18 @@ A request passes through these layers in order: **route → validate → (auth, 
 
 ```mermaid
 erDiagram
-    USER ||--o{ GROUP : creates
+    USER ||--o{ GROUP : "creates"
     GROUP }o--o{ USER : "has members"
-    GROUP ||--o{ EXPENSE : contains
-    GROUP ||--o{ SETTLEMENT : contains
+    GROUP ||--o{ EXPENSE : "contains"
+    GROUP ||--o{ SETTLEMENT : "contains"
     EXPENSE }o--|| USER : "paid by"
-    EXPENSE ||--|{ SPLIT : "split into"
-    SPLIT }o--|| USER : owed_by
-    SETTLEMENT }o--|| USER : from
-    SETTLEMENT }o--|| USER : to
+    EXPENSE ||--|{ SPLIT : "is split into"
+    SPLIT }o--|| USER : "owed by"
+    SETTLEMENT }o--|| USER : "paid by payer"
+    SETTLEMENT }o--|| USER : "received by payee"
 ```
+
+A `SPLIT` is not a separate collection: it is a `{ user, amount }` entry stored inside its expense.
 
 ```
 server/
